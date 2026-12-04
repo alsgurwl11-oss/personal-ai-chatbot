@@ -1,454 +1,176 @@
-\# Personal AI Chatbot
-
-\### Llama3 8B + PEFT(LoRA) 기반 개인 맞춤형 AI 챗봇
-
-
-
-Python과 Streamlit을 활용하여 개발한 \*\*로컬 실행형 개인 맞춤 AI 챗봇\*\*입니다.
-
-
-
-Llama3 8B 모델에 개인 질문·답변 데이터셋으로 PEFT(LoRA) 파인튜닝을 수행하고, 일반 상식 질문과 개인 정보 질문을 구분하여 처리하도록 구현했습니다.
-
-
-
-외부 상용 LLM API 대신 \*\*Ollama\*\*를 이용해 개인 PC에서 모델을 실행합니다.
-
-
-
-\## 1. 프로젝트 개요
-
-
-
-| 항목 | 내용 |
-
-|---|---|
-
-| 프로젝트명 | Personal AI Chatbot |
-
-| 개발 언어 | Python |
-
-| 웹 인터페이스 | Streamlit |
-
-| 기반 모델 | Llama3 8B |
-
-| 모델 학습 | PEFT / LoRA / Unsloth |
-
-| 데이터셋 관리 | Hugging Face Datasets |
-
-| 모델 실행 | Ollama |
-
-| 모델 최적화 | GGUF Q4\_K\_M 양자화 |
-
-| 실행 환경 | Windows / Anaconda / Google Colab(학습) |
-
-
-
-\*\*개발 목적\*\*
-
-
-
-일반적인 지식에 답변하는 AI 챗봇을 확장하여, 사용자가 등록한 개인 정보를 이해하고 질문 의도에 따라 적절한 모델과 데이터를 활용하는 맞춤형 챗봇을 구현하는 것을 목표로 했습니다.
-
-
-
-\## 2. 주요 기능
-
-
-
-| 기능 | 설명 |
-
-|---|---|
-
-| 개인 정보 질의응답 | 등록된 프로필 및 CSV 데이터를 검색하여 답변 |
-
-| 일반 상식 질의응답 | 기본 Llama3 모델로 일반 질문 처리 |
-
-| PEFT 모델 활용 | 개인 정보 관련 응답 생성에 LoRA 학습 모델 사용 |
-
-| 질문 유형 분류 | 키워드와 질문 문맥을 바탕으로 처리 경로 분리 |
-
-| 다국어 번역 | 한국어·영어 번역 지원 |
-
-| 대화 히스토리 | 이전 답변을 저장하고 직전 답변 번역에 활용 |
-
-| 나이 자동 계산 | 등록된 생년월일을 기준으로 만 나이 계산 |
-
-| 미등록 정보 처리 | 근거가 없는 개인 정보에는 미등록 안내 출력 |
-
-
-
-## 챗봇 실행 화면
-
-### 1. 개인 맞춤형 질의응답
-![개인정보 질의응답](screenshots/personal_chat.png)
-
-등록된 개인정보를 검색하고 PEFT 기반 Llama3 모델을 활용해 답변합니다.
-
-### 2. 일반 상식 및 대화 히스토리 번역
-![일반 상식 및 번역](screenshots/general_translation.png)
-
-기본 Llama3 모델이 일반 상식 질문에 답변하고, 이전 답변을 영어로 번역합니다.
-
-### 3. 미등록 개인정보 처리
-![미등록 개인정보 처리](screenshots/privacy_handling.png)
-
-등록되지 않은 개인정보에는 임의의 답변을 생성하지 않고 안내 메시지를 제공합니다.
-
-
-
-\## 3. 시스템 아키텍처
-
-
-
+Personal AI Chatbot
+Llama 3 8B · PEFT/LoRA · Ollama · LangServe · Streamlit Cloud
+개인 프로필을 기반으로 질문에 답하고, 일반 상식 질의응답과 이전 대화의 번역까지 지원하는 개인화 AI 챗봇입니다. Llama 3 8B에 소규모 개인 Q&A 데이터셋으로 PEFT(LoRA) 학습을 적용하고, Ollama로 로컬 추론을 수행했습니다. 이후 LangServe API와 인증 게이트웨이를 구성하여 Streamlit Community Cloud에 배포하고 실제 요청 경로를 검증했습니다.
+> **프로젝트 상태:** 대학 수업 과제로 개발·시연 완료. 클라우드 UI는 로컬 추론 서버에 의존하므로 PC의 Ollama/LangServe/Gateway/ngrok이 종료되면 생성형 AI 응답은 동작하지 않습니다. 공개 저장소에는 개인정보, 인증 토큰, 학습 데이터 및 모델 가중치를 포함하지 않습니다.
+1. 프로젝트 개요
+항목	내용
+프로젝트명	Personal AI Chatbot
+언어 / UI	Python / Streamlit
+기본 모델	Meta Llama 3 8B
+개인화 학습	PEFT, LoRA, Unsloth, Hugging Face Datasets
+학습 환경	Google Colab GPU
+로컬 추론	Ollama, GGUF(Q4_K_M)
+API	FastAPI, LangServe, LangChain Ollama
+외부 연결 / 배포	ngrok HTTPS, Streamlit Community Cloud, GitHub
+개발 환경	Windows, Anaconda
+개발 목표
+기본 LLM의 일반 지식 응답과 등록된 개인 정보 질의응답을 구분합니다.
+개인 정보는 검색 가능한 TXT/CSV 자료에 근거하도록 하고, 필요 시 개인화 모델을 활용합니다.
+대화 히스토리를 이용해 직전 AI 답변을 번역합니다.
+로컬 모델을 LangServe API를 통해 클라우드 UI에서 호출하는 흐름을 구현합니다.
+2. 주요 기능
+기능	구현 내용
+개인 정보 질의응답	프로필 TXT와 Q&A CSV를 검색해 관련 항목에 답변
+일반 상식	기본 `llama3:latest`를 이용한 생성형 응답
+PEFT 모델	`llama3-personal-fixed:latest`를 이용한 개인화 응답 생성 경로
+질문 라우팅	키워드 및 질문 문맥으로 개인 정보 / 일반 질문 경로 분기
+대화 기록	Streamlit 세션에 메시지 히스토리 유지
+문맥 번역	직전 AI 답변의 영어·한국어 번역 및 역번역
+데이터 부재 처리	미등록 정보에 대한 안내 및 잘못된 추측 억제
+Cloud 데이터 설정	Streamlit Secrets의 `profile_text`, `csv_text` 활용; 로컬에서는 파일 사용
+인증 기반 모델 연결	Cloud → ngrok → Gateway → LangServe → Ollama
+3. 실행 화면
+개인 정보 질의응답
+![개인 정보 질문 시연](screenshots/personal_chat.png)
+일반 질문과 이전 답변 번역
+![일반 지식 및 번역 시연](screenshots/general_translation.png)
+미등록 정보 처리
+![미등록 정보 처리 시연](screenshots/privacy_handling.png)
+> 스크린샷은 과제 개발 당시의 시연 화면입니다. 최신 코드와 UI 문구는 일부 다를 수 있습니다. 이미지를 공개하기 전에 개인 식별 정보가 남아 있지 않은지 확인해야 합니다.
+4. 최종 시스템 구조
 ```text
-
-&#x20;                 사용자 질문
-
-&#x20;                      |
-
-&#x20;               Streamlit UI
-
-&#x20;                      |
-
-&#x20;               질문 의도 분석
-
-&#x20;                      |
-
-&#x20;            +---------+---------+
-
-&#x20;            |                   |
-
-&#x20;      개인 정보 질문         일반 지식 질문
-
-&#x20;            |                   |
-
-&#x20;      TXT / CSV 검색        Llama3 기본 모델
-
-&#x20;            |                   |
-
-&#x20;      관련 정보 추출          답변 생성
-
-&#x20;            |
-
-&#x20;      직접 응답 또는
-
-&#x20;      PEFT Llama3 생성
-
-&#x20;            |
-
-&#x20;            +---------+---------+
-
-&#x20;                      |
-
-&#x20;               필요시 번역 처리
-
-&#x20;                      |
-
-&#x20;               Streamlit 출력
-
+사용자 브라우저
+     |
+     v
+Streamlit Community Cloud (chatbot.py)
+     |-- 질문 분류 / 대화 히스토리 / 개인 정보 검색
+     |-- 개인 데이터: Streamlit Secrets (Cloud) 또는 로컬 TXT/CSV
+     |
+     | 생성형 모델 호출: HTTPS + Bearer token
+     v
+ngrok HTTPS 도메인
+     |
+     v
+FastAPI 인증 게이트웨이 (ollama_gateway_langserve.py, 127.0.0.1:8765)
+     |-- /api/chat       -> LangServe /llm/invoke
+     |-- /api/generate   -> LangServe /peft/invoke
+     v
+LangServe (langserve_final.py, 127.0.0.1:8000)
+     |-- /llm  -> 기본 Llama 3 8B
+     |-- /peft -> 개인화 Llama 3 8B
+     v
+Ollama (127.0.0.1:11434)
 ```
-
-
-
-\*\*설계 특징\*\*
-
-
-
-\- 외부 OpenAI 및 Google Gemini API를 사용하지 않습니다.
-
-\- 개인정보는 로컬 파일에서 불러옵니다.
-
-\- 일반 상식 질문에는 개인정보 검색 결과가 전달되지 않도록 처리 경로를 분리했습니다.
-
-\- 학습 모델과 기본 모델을 질문 목적에 따라 선택적으로 사용합니다.
-
-\- 개인 정보 검색은 최종 버전에서 TXT·CSV 기반으로 구현했으며, 초기 개발 과정에서 ChromaDB 기반 검색 방식도 실험했습니다.
-
-
-
-\## 4. AI 모델 학습 과정
-
-
-
-\*\*① 커스텀 데이터셋 구축\*\*
-
-
-
-개인정보 기반 질문·답변 33개를 구성하고 Hugging Face Datasets에 저장했습니다.
-
-
-
-\*\*② 기반 모델 준비\*\*
-
-
-
-Google Colab GPU 환경에서 Unsloth 기반 Llama3 8B 4비트 모델을 불러왔습니다.
-
-
-
-\*\*③ PEFT(LoRA) 파인튜닝\*\*
-
-
-
-전체 모델 가중치를 모두 재학습하는 대신 LoRA 어댑터를 활용하여 학습했습니다.
-
-
-
-주요 학습 설정:
-
-
-
-| 설정 | 값 |
-
-|---|---|
-
-| LoRA Rank | 16 |
-
-| LoRA Alpha | 16 |
-
-| Learning Rate | 0.0002 |
-
-| Max Steps | 30 |
-
-| Batch Size | 2 |
-
-| Gradient Accumulation | 4 |
-
-
-
-\*\*④ 모델 변환 및 배포\*\*
-
-
-
-학습된 모델을 GGUF Q4\_K\_M 형식으로 변환하고 Ollama에 등록하여 로컬에서 추론할 수 있도록 구성했습니다.
-
-
-
-\## 5. 기술 스택
-
-
-
-\*\*Language \& UI\*\*
-
-\- Python
-
-\- Streamlit
-
-
-
-\*\*AI \& Fine-tuning\*\*
-
-\- Meta Llama3 8B
-
-\- PEFT / LoRA
-
-\- Unsloth
-
-\- Hugging Face Datasets
-
-\- TRL / SFTTrainer
-
-\- PyTorch
-
-
-
-\*\*Inference\*\*
-
-\- Ollama
-
-\- GGUF 양자화
-
-
-
-\*\*Development\*\*
-
-\- Anaconda
-
-\- Google Colab
-
-\- Git / GitHub
-
-
-
-\## 6. 테스트 및 품질 개선
-
-
-
-개발 과정에서 기능 오류를 재현하고 코드 수정 후 재시험하는 방식으로 검증했습니다.
-
-
-
-주요 개선 사례:
-
-
-
-\- 개인정보와 일반 상식 답변이 혼합되는 문제
-
-\- 잘못된 개인정보 항목을 검색하는 문제
-
-\- 프롬프트 형식이 답변에 노출되는 문제
-
-\- 자기소개 답변 생성 오류
-
-\- 미등록 개인정보에 대한 부정확한 응답
-
-\- 영어·한국어 번역 처리 오류
-
-\- 나이 계산 오류
-
-
-
-\*\*확인된 통합 테스트 결과\*\*
-
-
-
-| 구분 | 결과 |
-
-|---|---|
-
-| 최초 통합 기능 테스트 | 12건 중 9건 정상, 3건 오류 |
-
-| 오류 수정 후 집중 재시험 | 5건 중 5건 정상 |
-
-
-
-초기 개발 단계의 추가 테스트는 수행 이력과 결함 사례를 별도로 정리했으며, 정확한 실행 기록이 확보되지 않은 테스트는 통계에 포함하지 않았습니다.
-
-
-
-\## 7. 프로젝트 실행 방법
-
-
-
-\*\*사전 준비 사항\*\*
-
-
-
-\- Python 실행 환경
-
-\- Ollama 설치
-
-\- 기본 Llama3 모델
-
-\- 별도로 준비한 개인 학습 모델
-
-\- 로컬 개인정보 파일
-
-
-
-필요한 라이브러리:
-
-
-
-```bash
-
-pip install streamlit ollama
-
-```
-
-
-
-기본 모델 준비:
-
-
-
-```bash
-
+중요: 등록된 개인정보에 대한 직접 검색 응답은 모델 API 호출 없이 생성될 수 있습니다. 따라서 모든 사용자 질문이 LangServe에 기록되지는 않습니다. 일반 지식 질문처럼 모델이 필요한 요청에서 LangServe의 `/llm/invoke` 호출(`200 OK`)을 확인했습니다.
+보안상 ngrok에는 LangServe의 8000번 포트가 아니라 인증 게이트웨이 8765번 포트만 연결했습니다. 이 구조는 수업 시연용이며, 공개 프로덕션 서비스 수준의 접근 제어·사용량 제한·모니터링을 모두 갖춘 구성은 아닙니다.
+5. 모델 학습 과정
+데이터셋 구성: 개인 정보 기반 질문·답변 33개를 정리하고 비공개 Hugging Face 데이터셋으로 관리했습니다.
+모델 로딩: Google Colab GPU 환경에서 Unsloth 기반 Llama 3 8B 4비트 모델을 불러왔습니다.
+LoRA 학습: 전체 가중치 재학습 대신 LoRA 어댑터를 적용했습니다.
+모델 변환: 학습 모델을 GGUF Q4_K_M으로 변환했습니다.
+로컬 배포: Ollama에 개인화 모델을 등록하고 API 호출 흐름을 구성했습니다.
+학습 설정 (개발 기록)
+설정	값
+LoRA Rank	16
+LoRA Alpha	16
+Learning rate	0.0002
+Max steps	30
+Batch size	2
+Gradient accumulation	4
+모델 가중치와 학습 데이터는 본 저장소에서 제공하지 않습니다. `Modelfile`은 개발 PC의 GGUF 파일 경로에 의존할 수 있으므로, 다른 환경에서 재현하려면 `FROM` 경로를 해당 환경의 실제 파일 위치로 바꿔야 합니다.
+6. 설치 및 실행
+사전 요구사항
+Windows + Anaconda 또는 호환되는 Python 환경
+Ollama와 `llama3:latest` 모델
+별도로 준비한 `llama3-personal-fixed:latest` 모델
+LangServe, LangChain Ollama, FastAPI, Uvicorn, HTTPX
+외부 접속 시 ngrok 계정 및 인증 토큰
+① Ollama 준비
+```powershell
+ollama list
 ollama pull llama3
-
 ```
-
-
-
-개인 학습 모델은 별도 생성된 GGUF 파일과 Ollama Modelfile을 이용해 등록해야 합니다.
-
-
-
-```bash
-
+개인화 모델은 비공개로 보관된 GGUF 파일 및 환경에 맞게 수정한 Modelfile로 별도 등록해야 합니다.
+```powershell
 ollama create llama3-personal-fixed -f Modelfile
-
 ```
-
-
-
-모델 등록 후 실행:
-
-
-
-```bash
-
+② LangServe 실행 (새 터미널)
+```bat
+conda activate langserve_chatbot
+cd /d C:\AI_Chatbot
+python -m uvicorn langserve_final:app --host 127.0.0.1 --port 8000
+```
+로컬 확인: `http://127.0.0.1:8000/docs` — `/llm/invoke`, `/peft/invoke` 경로.
+③ 인증 Gateway 실행 (새 터미널)
+```bat
+conda activate langserve_chatbot
+cd /d C:\AI_Chatbot
+set GATEWAY_TOKEN=<YOUR_PRIVATE_TOKEN>
+python -m uvicorn ollama_gateway_langserve:app --host 127.0.0.1 --port 8765
+```
+`GATEWAY_TOKEN`은 외부에 공개하지 않으며, Streamlit Cloud의 `ollama_gateway_token`과 동일해야 합니다.
+④ ngrok 실행 (새 터미널)
+```bat
+ngrok http 8765
+```
+ngrok에서 받은 실제 HTTPS `Forwarding` 주소를 Streamlit Cloud Secrets의 `ollama_gateway_url`에 등록합니다. 터널을 새로 실행했을 때 주소가 변경될 수 있으므로 확인이 필요합니다.
+⑤ Streamlit 실행
+Cloud: GitHub 저장소의 `chatbot.py`를 메인 파일로 배포합니다. Secrets에는 아래 키가 필요합니다. 실제 값은 저장소에 업로드하지 않습니다.
+```toml
+profile_text = """<PRIVATE_PROFILE_TEXT>"""
+csv_text = """inputs,response
+<PRIVATE_QA_CSV_ROWS>"""
+ollama_gateway_url = "https://<YOUR-NGROK-DOMAIN>"
+ollama_gateway_token = "<YOUR_PRIVATE_TOKEN>"
+```
+로컬: 동일한 코드에서 Secrets가 없으면 `data/profile.txt` 및 `data/indata_kor.csv`를 읽도록 구현했습니다.
+```bat
+conda activate chatbot
+cd /d C:\personal-ai-chatbot
 streamlit run chatbot.py
-
 ```
-
-
-
-\*\*참고:\*\* 개인정보 파일 및 학습 모델 가중치는 공개 저장소에 포함하지 않습니다. 따라서 저장소의 코드만 다운로드한 상태에서는 개인 정보 기능이 즉시 실행되지 않으며, 별도 데이터와 모델 준비가 필요합니다.
-
-
-
-\## 8. 프로젝트 파일
-
-
-
+참고: `requirements.txt`는 Streamlit Cloud UI 실행용 의존성 목록입니다. 별도 LangServe 서버에는 추가 Python 패키지가 필요하며, 환경별 버전은 테스트 후 고정해야 합니다.
+7. 주요 파일
 ```text
-
 personal-ai-chatbot/
-
-├── chatbot.py
-
-├── README.md
-
+├── chatbot.py                    # 최종 Streamlit 앱
+├── langserve_final.py            # LangServe /llm 및 /peft API
+├── ollama_gateway_langserve.py   # 인증 Gateway /api/chat, /api/generate
+├── app.py                        # 초기 개발 코드
+├── build_db.py                   # 초기 검색 DB 구성 코드
+├── build_qa_db.py                # 초기 Q&A DB 구성 코드
+├── Modelfile                     # 로컬 모델 등록 설정(경로 수정 필요)
+├── requirements.txt              # Cloud UI 의존성
+├── screenshots/                  # 비식별화된 시연 이미지
 ├── .gitignore
-
-└── 기존 개발 코드
-
-&#x20;   ├── app.py
-
-&#x20;   ├── build\_db.py
-
-&#x20;   └── build\_qa\_db.py
-
+└── README.md
 ```
-
-
-
-`chatbot.py`는 최종 챗봇 애플리케이션이며, 나머지 Python 파일은 초기 검색 기반 챗봇 개발 과정의 코드입니다.
-
-
-
-\## 9. 개발 과정에서 배운 점
-
-
-
-이번 프로젝트를 통해 LLM을 단순히 호출하는 것과 실제 사용 가능한 소프트웨어로 구현하는 것의 차이를 경험했습니다.
-
-
-
-모델 파인튜닝뿐 아니라 데이터 전처리, 로컬 모델 배포, 질문 라우팅, 프롬프트 설계, 오류 재현 및 회귀 테스트가 최종 사용자 경험에 중요한 영향을 준다는 점을 확인했습니다.
-
-
-
-특히 \*\*모델 자체의 생성 능력에만 의존하지 않고, 명확한 개인정보는 검색 결과로 처리하고 일반 질문은 별도 모델로 분리하는 방식\*\*으로 응답의 일관성을 개선했습니다.
-
-
-
-\## 10. 보안 및 개인정보 보호
-
-
-
-본 저장소에는 실제 개인정보 데이터셋, 인증 토큰, 학습 모델 가중치 및 개인 PC 환경 설정을 공개하지 않습니다.
-
-
-
-개인정보를 이용한 학습과 추론은 별도로 준비한 개발 환경에서 수행했습니다.
-
-
-
-\---
-
-
-
-\*\*Personal AI Chatbot — Local LLM, PEFT Fine-tuning \& Software Testing Project\*\*
+초기 개발 과정에서는 ChromaDB 기반 검색을 실험했고, 최종 앱에서는 TXT/CSV 기반 검색과 모델 호출을 조합했습니다.
+8. 테스트 및 문제 해결
+개발 과정에서 기능 오류를 재현하고 수정 후 회귀 테스트를 반복했습니다.
+사례	대응
+개인 질문과 일반 지식 응답 혼합	질문 경로와 정보 검색 분리
+잘못된 개인 정보 검색	카테고리·키워드 처리 개선
+PEFT 응답에 프롬프트 템플릿 노출	생성 프롬프트와 모델 사용 방식 조정
+미등록 정보 추측	데이터 부재 처리 추가
+나이 계산 오류	생년월일 기반 계산 로직 보완
+이전 답변 번역·역번역 오류	대화 히스토리 참조 로직 수정 및 재시험
+Cloud의 파일 누락	개인정보를 Streamlit Secrets에서 읽도록 수정
+Cloud의 모델 연결 오류	ngrok 도메인, Gateway 인증, 서버 상태 점검
+LangServe 경유 여부 검증	실제 `/llm/invoke` 요청 로그 확인
+개발 기록의 테스트 수치
+구분	기록된 결과
+최초 통합 기능 테스트	12건 중 9건 정상, 3건 오류
+오류 수정 후 집중 재시험	5건 중 5건 정상
+위 수치는 개발 단계의 기록이며, 전체 기능에 대한 자동화 테스트 통과율을 뜻하지 않습니다. 최종 시연에서는 개인정보 검색, 일반 질문, 번역/역번역 및 LangServe API 요청 흐름을 확인했습니다.
+9. 개발을 통해 배운 점
+LLM을 실제 애플리케이션으로 만들기 위해서는 모델 파인튜닝만으로 충분하지 않았습니다. 개인 데이터 검색 정확도, 프롬프트 설계, 대화 맥락 유지, 예외 처리, API 구성, 클라우드와 로컬 환경의 차이, 회귀 테스트까지 함께 고려해야 했습니다.
+특히 모델이 모든 답변을 추론하도록 하기보다 확인 가능한 개인 정보는 검색 결과에 근거해 처리하고, 일반 질문은 별도 LLM 호출 경로로 분리해 응답의 일관성을 개선했습니다.
+10. 보안 및 프로젝트 보관 범위
+본 공개 저장소에는 실제 개인 프로필, Q&A 원본 데이터, API 인증 토큰, 모델 가중치 등을 업로드하지 않습니다.
+Streamlit Secrets는 GitHub 소스와 별도로 관리하지만, 공개 앱에서 개인 정보를 질문에 답하도록 설정하면 이용자에게 노출될 수 있습니다. 시연 종료 후 실제 개인정보와 게이트웨이 인증 정보를 제거하거나 접근을 제한해야 합니다.
+`.gitignore`는 앞으로의 파일 추적을 제한할 뿐, 과거 커밋에 포함된 비밀정보를 삭제하지 않습니다. 유출된 토큰은 폐기하고 새로 발급해야 합니다.
+GGUF 모델과 비공개 학습 자료는 GitHub에 포함되지 않으므로, 로컬 PC 삭제 전에 별도 비공개 백업이 필요합니다.
+시연용 ngrok·Ollama 서버를 종료하면 Cloud 화면이 남아 있더라도 실시간 AI 추론 기능은 사용할 수 없습니다.
+---
+Personal AI Chatbot — Llama 3 / PEFT Fine-tuning / LangServe / Streamlit Cloud
