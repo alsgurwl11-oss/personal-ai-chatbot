@@ -36,6 +36,11 @@ Cloud 데이터 설정	Streamlit Secrets의 `profile_text`, `csv_text` 활용; �
 ![일반 지식 및 번역 시연](screenshots/general_translation.png)
 미등록 정보 처리
 ![미등록 정보 처리 시연](screenshots/privacy_handling.png)
+![최종 통합 시연 화면](screenshots/final_demo.png)
+
+Streamlit Cloud 챗봇과 LangServe API 서버, ngrok 터널을 연결한 최종 시연 화면입니다.
+
+개인정보 검색, 일반 상식 질의응답, 이전 답변의 영어·한국어 번역 기능을 구현하고, LangServe의 `200 OK` 로그를 통해 API 연동을 확인했습니다.
 > 스크린샷은 과제 개발 당시의 시연 화면입니다. 최신 코드와 UI 문구는 일부 다를 수 있습니다. 이미지를 공개하기 전에 개인 식별 정보가 남아 있지 않은지 확인해야 합니다.
 4. 최종 시스템 구조
 ```text
